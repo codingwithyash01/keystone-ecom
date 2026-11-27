@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const ASSET_V = 3; // bump when CSS/JS change so browsers fetch fresh files
+export const ASSET_V = 5; // bump when CSS/JS change so browsers fetch fresh files
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
@@ -51,8 +51,12 @@ ${schema}
 </head>`;
 }
 
-export function shell({ prefix = '', activeNav = '' }) {
+export function shell({ prefix = '', activeNav = '', activeHref = '' }) {
   let header = rebase(HEADER, prefix).replace(' class="active"', '');
+  if (activeHref) {
+    // Highlight a plain nav link, e.g. activeHref: 'contact.html'
+    header = header.replace(`<li><a href="${prefix}${activeHref}">`, `<li><a href="${prefix}${activeHref}" class="active" aria-current="page">`);
+  }
   if (activeNav) {
     // Highlight the matching top-level nav item
     header = header.replace(`<button class="nav-trigger" aria-expanded="false">${activeNav}`, `<button class="nav-trigger is-current" aria-expanded="false">${activeNav}`);

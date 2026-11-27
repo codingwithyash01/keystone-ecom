@@ -327,8 +327,7 @@
   }));
 
   /* ---------- Audit form (front-end only; connect to backend/email later) ---------- */
-  const form = $('.audit-form');
-  if (form) {
+  $$('.audit-form').forEach((form) => {
     const msg = $('.form-msg', form);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -341,13 +340,117 @@
       if (!ok) {
         msg.className = 'form-msg err';
         msg.textContent = 'Please fill in your name, a valid phone number and email.';
+        const first = $('input.invalid', form);
+        if (first) first.focus();
         return;
       }
       // TODO: send to backend / Google Sheet / email service
       msg.className = 'form-msg ok';
-      msg.textContent = "Thanks! We'll review your store and reach out within 48 hours.";
+      msg.textContent = form.dataset.success || "Thanks! We'll review your store and reach out within 48 hours.";
       form.reset();
     });
+  });
+
+  /* ---------- Blog: search, category filter, pagination ---------- */
+  const grid = $('.post-grid');
+  if (grid) {
+    const PER_PAGE = 6;
+    const cards = $$('.post-card', grid);
+    const featured = $('.featured');
+    const search = $('#blog-q');
+    const status = $('.feed-status');
+    const empty = $('.feed-empty');
+    const pager = $('.pager');
+    const chips = $$('.fchip');
+    const sideBtns = $$('.side-cats button');
+    const state = { cat: 'all', q: '', page: 1 };
+    const arrow = '<svg><use href="#i-arrow"/></svg>';
+
+    const render = (scroll = false) => {
+      const q = state.q.trim().toLowerCase();
+      const filtering = state.cat !== 'all' || q;
+      const match = (el) => (state.cat === 'all' || el.dataset.cat === state.cat) && (!q || el.dataset.text.includes(q));
+      // Unfiltered: the featured article sits on top and its grid copy stays hidden.
+      // Filtered: the big featured block hides and its grid copy competes like any other post.
+      const pool = filtering ? cards : cards.filter((c) => !('featuredCopy' in c.dataset));
+      const hits = pool.filter(match);
+      if (featured) featured.hidden = !!filtering;
+      const pages = Math.max(1, Math.ceil(hits.length / PER_PAGE));
+      state.page = Math.min(state.page, pages);
+      const start = (state.page - 1) * PER_PAGE;
+      const shown = new Set(hits.slice(start, start + PER_PAGE));
+
+      cards.forEach((c) => { c.hidden = !shown.has(c); c.classList.remove('pop'); });
+      let n = 0;
+      cards.forEach((c) => { if (!c.hidden) { void c.offsetWidth; c.style.setProperty('--pd', (n++ * 0.06) + 's'); c.classList.add('pop'); } });
+
+      empty.hidden = hits.length > 0;
+      status.textContent = filtering ? `${hits.length} article${hits.length === 1 ? '' : 's'} found` : '';
+
+      pager.hidden = pages < 2;
+      pager.innerHTML = pages < 2 ? '' :
+        `<button data-page="${state.page - 1}" ${state.page === 1 ? 'disabled' : ''} aria-label="Previous page"><svg style="transform:rotate(180deg)"><use href="#i-arrow"/></svg></button>` +
+        Array.from({ length: pages }, (_, i) => `<button data-page="${i + 1}"${i + 1 === state.page ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('') +
+        `<button data-page="${state.page + 1}" ${state.page === pages ? 'disabled' : ''} aria-label="Next page">${arrow}</button>`;
+
+      chips.forEach((c) => { const on = c.dataset.cat === state.cat; c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on)); });
+      sideBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cat === state.cat));
+
+      if (scroll) {
+        const top = $('.blog-layout');
+        if (lenis) lenis.scrollTo(top, { offset: -100 });
+        else top.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      }
+    };
+
+    const setCat = (cat, scroll) => { state.cat = cat; state.page = 1; render(scroll); };
+    chips.forEach((c) => c.addEventListener('click', () => setCat(c.dataset.cat)));
+    sideBtns.forEach((b) => b.addEventListener('click', () => setCat(state.cat === b.dataset.cat ? 'all' : b.dataset.cat, true)));
+    pager.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-page]');
+      if (!b || b.disabled) return;
+      state.page = Number(b.dataset.page);
+      render(true);
+    });
+    let t;
+    if (search) {
+      search.addEventListener('input', () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const wasEmpty = !state.q;
+          state.q = search.value; state.page = 1;
+          render(wasEmpty && !!state.q);
+        }, 180);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); search.focus(); }
+      });
+    }
+    const reset = $('[data-reset]');
+    if (reset) reset.addEventListener('click', () => { state.cat = 'all'; state.q = ''; state.page = 1; if (search) search.value = ''; render(true); });
+
+    // Turn the featured article into a regular card that can appear in filtered results
+    if (featured) {
+      const card = document.createElement('article');
+      card.className = 'post-card';
+      card.dataset.cat = featured.dataset.cat;
+      card.dataset.text = featured.dataset.text;
+      const media = featured.querySelector('.featured-media').cloneNode(true);
+      media.className = 'post-media';
+      const cov = media.querySelector('.cover');
+      cov.classList.remove('cover-lg');
+      const body = document.createElement('div');
+      body.className = 'post-body';
+      const link = featured.querySelector('h2 a');
+      body.innerHTML = `${featured.querySelector('.post-meta').outerHTML}<h3><a href="${link.getAttribute('href')}">${link.textContent}</a></h3><p>${featured.querySelector('.featured-body > p').textContent}</p>
+        <div class="post-foot"><span class="author"><span class="author-av">K</span>Keystone Team</span><a href="${link.getAttribute('href')}" class="read-more">Read more ${arrow}</a></div>`;
+      card.append(media, body);
+      card.hidden = true;
+      grid.prepend(card);
+      cards.unshift(card);
+      card.dataset.featuredCopy = '';
+    }
+    render();
   }
 
   const yr = $('#year');
