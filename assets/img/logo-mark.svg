@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Approximation of the Keystone mark. Replace with the original logo file when available. -->
+  <path d="M30 4 6 17v30l24 13V4Z" fill="#1A243F"/>
+  <path d="M34 30 58 17v30L34 60V30Z" fill="#F28C28"/>
+  <rect x="12" y="34" width="5" height="12" rx="1" fill="#fff"/>
+  <rect x="19.5" y="28" width="5" height="18" rx="1" fill="#fff"/>
+  <path d="M14 30 24 21l6 5 22-19" stroke="#F28C28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 6h9v9" stroke="#F28C28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
