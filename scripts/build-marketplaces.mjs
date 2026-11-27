@@ -1,7 +1,6 @@
 // Builds /marketplaces/*.html from the data below.
 // Run:  node scripts/build-marketplaces.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { writePage } from './urls.mjs';
 import { ROOT, head, shell, auditCta, faqBlock, faqSchema } from './partials.mjs';
 
 const SITE = 'https://keystoneecommerce.in';
@@ -488,9 +487,8 @@ ${auditCta({
   ${bottom}`;
 }
 
-mkdirSync(join(ROOT, 'marketplaces'), { recursive: true });
 for (const m of marketplaces) {
-  const out = join(ROOT, 'marketplaces', `${m.slug}.html`);
-  writeFileSync(out, page(m));
-  console.log('built', `marketplaces/${m.slug}.html`);
+  const url = writePage(`marketplaces/${m.slug}.html`, page(m));
+
+  console.log('built', url);
 }

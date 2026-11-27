@@ -54,8 +54,8 @@ ${schema}
 export function shell({ prefix = '', activeNav = '', activeHref = '' }) {
   let header = rebase(HEADER, prefix).replace(' class="active"', '');
   if (activeHref) {
-    // Highlight a plain nav link, e.g. activeHref: 'contact.html'
-    header = header.replace(`<li><a href="${prefix}${activeHref}">`, `<li><a href="${prefix}${activeHref}" class="active" aria-current="page">`);
+    // Highlight a plain nav link by its clean URL, e.g. activeHref: "/contact-us/"
+    header = header.replace(`<li><a href="${activeHref}">`, `<li><a href="${activeHref}" class="active" aria-current="page">`);
   }
   if (activeNav) {
     // Highlight the matching top-level nav item

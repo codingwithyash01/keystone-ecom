@@ -1,7 +1,6 @@
 // Builds services.html (overview) and services/<slug>.html (one per service)
 // Run:  node scripts/build-services.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { writePage } from './urls.mjs';
 import { ROOT, head, shell, auditCta, faqBlock, faqSchema } from './partials.mjs';
 import { services } from './data/services.mjs';
 
@@ -344,10 +343,9 @@ ${auditCta({ heading: 'Not sure which service you need?', text: "Tell us about y
   ${bottom}`;
 }
 
-mkdirSync(join(ROOT, 'services'), { recursive: true });
 for (const s of services) {
-  writeFileSync(join(ROOT, 'services', `${s.slug}.html`), servicePage(s));
-  console.log('built', `services/${s.slug}.html`);
+  writePage(`services/${s.slug}.html`, servicePage(s));
+  console.log('built', `/services/${s.slug}/`);
 }
-writeFileSync(join(ROOT, 'services.html'), hubPage());
-console.log('built services.html');
+writePage('services.html', hubPage());
+console.log('built /services/');

@@ -1,7 +1,6 @@
 // Builds root-level pages: contact.html and blog.html
 // Run:  node scripts/build-pages.mjs
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writePage } from './urls.mjs';
 import { ROOT, head, shell, faqBlock, faqSchema, auditCta } from './partials.mjs';
 import { posts, categories } from './data/posts.mjs';
 
@@ -52,7 +51,7 @@ const contactFaqs = [
 ];
 
 function contactPage() {
-  const { top, bottom } = shell({ activeHref: 'contact.html' });
+  const { top, bottom } = shell({ activeHref: '/contact-us/' });
   const services = ['Account management', 'Ads &amp; PPC', 'Cataloging &amp; listings', 'A+ content &amp; design', 'Product photography', 'Accounting &amp; GST', 'Account reinstatement', 'New marketplace setup', 'Something else'];
   const schema = `  <script type="application/ld+json">
   ${JSON.stringify({
@@ -253,7 +252,7 @@ function postCard(p) {
 }
 
 function blogPage() {
-  const { top, bottom } = shell({ activeHref: 'blog.html' });
+  const { top, bottom } = shell({ activeHref: '/blog/' });
   const [featured, ...rest] = posts;
   const fc = categories[featured.cat];
   const counts = Object.fromEntries(Object.keys(categories).map((k) => [k, posts.filter((p) => p.cat === k).length]));
@@ -369,7 +368,7 @@ ${auditCta({ heading: 'Rather have experts run your store?', text: "Reading is a
   ${bottom}`;
 }
 
-writeFileSync(join(ROOT, 'contact.html'), contactPage());
-console.log('built contact.html');
-writeFileSync(join(ROOT, 'blog.html'), blogPage());
-console.log('built blog.html');
+writePage('contact.html', contactPage());
+console.log('built /contact-us/');
+writePage('blog.html', blogPage());
+console.log('built /blog/');
