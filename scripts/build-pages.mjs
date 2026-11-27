@@ -296,7 +296,7 @@ ${pageHero({
       <div class="container">
 
         <!-- Featured post -->
-        <article class="featured" data-reveal data-cat="${featured.cat}" data-text="${(featured.title + ' ' + featured.excerpt).toLowerCase().replace(/"/g, '')}">
+        <article class="featured-post" data-reveal data-cat="${featured.cat}" data-text="${(featured.title + ' ' + featured.excerpt).toLowerCase().replace(/"/g, '')}">
           <a href="blog/${featured.slug}.html" class="featured-media" tabindex="-1" aria-hidden="true">
             ${cover(featured, true)}
           </a>

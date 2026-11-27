@@ -356,7 +356,7 @@
   if (grid) {
     const PER_PAGE = 6;
     const cards = $$('.post-card', grid);
-    const featured = $('.featured');
+    const featured = $('.featured-post');
     const search = $('#blog-q');
     const status = $('.feed-status');
     const empty = $('.feed-empty');
