@@ -92,20 +92,23 @@
   addEventListener('resize', () => { if (innerWidth > 960) closeMenu(); });
 
   /* ---------- Hero intro ---------- */
-  const dash = $('.dash');
   const heroItems = $$('[data-hero]');
   const heroVisual = $('.hero-visual');
-  const startDash = () => { dash.classList.add('drawn'); countUp($('.kpi-rev'), 2200, true); };
+  // Elements inside the hero visual marked [data-draw] (and the home dashboard) get .drawn when it appears
+  const startVisual = () => {
+    $$('.hero-visual [data-draw], .dash').forEach((el) => el.classList.add('drawn'));
+    countUp($('.kpi-rev'), 2200, true);
+  };
 
   if (!reduce && window.gsap) {
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
-      .to(heroItems, { opacity: 1, y: 0, duration: 1, stagger: 0.12 })
-      .fromTo(heroVisual, { opacity: 0, y: 40, rotateX: 8 }, { opacity: 1, y: 0, rotateX: 0, duration: 1.2, onStart: startDash }, '-=0.8')
-      .from('.float-card', { opacity: 0, scale: 0.8, duration: 0.6, stagger: 0.15, ease: 'back.out(1.7)', clearProps: 'opacity,scale,transform' }, '-=0.5');
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    if (heroItems.length) tl.to(heroItems, { opacity: 1, y: 0, duration: 1, stagger: 0.12 });
+    if (heroVisual) tl.fromTo(heroVisual, { opacity: 0, y: 40, rotateX: 8 }, { opacity: 1, y: 0, rotateX: 0, duration: 1.2, onStart: startVisual }, heroItems.length ? '-=0.8' : 0);
+    if ($('.float-card')) tl.from('.float-card', { opacity: 0, scale: 0.8, duration: 0.6, stagger: 0.15, ease: 'back.out(1.7)', clearProps: 'opacity,scale,transform' }, '-=0.5');
   } else {
     heroItems.forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; });
-    heroVisual.style.opacity = 1;
-    startDash();
+    if (heroVisual) heroVisual.style.opacity = 1;
+    startVisual();
   }
 
   /* ---------- Rotating word ---------- */
@@ -173,7 +176,7 @@
   const fill = $('.timeline-fill');
   if (window.gsap && window.ScrollTrigger && !reduce) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.to(fill, {
+    if (fill) gsap.to(fill, {
       scaleX: 1, ease: 'none',
       scrollTrigger: {
         trigger: '.timeline', start: 'top 75%', end: 'bottom 55%', scrub: 0.6,
@@ -184,7 +187,7 @@
     gsap.utils.toArray('.hero .glow').forEach((g, i) => {
       gsap.to(g, { yPercent: i ? -30 : 40, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     });
-    gsap.to('.hero-visual', { y: -60, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    if (heroVisual) gsap.to(heroVisual, { y: -60, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
     if (fill) fill.style.transform = 'scaleX(1)';
     steps.forEach((s) => s.classList.add('lit'));
@@ -255,7 +258,7 @@
 
   /* ---------- Results slider ---------- */
   const track = $('.results-track');
-  $$('.sn-btn').forEach((b) => b.addEventListener('click', () => {
+  if (track) $$('.sn-btn').forEach((b) => b.addEventListener('click', () => {
     const card = $('.case', track);
     const step = card.offsetWidth + 24;
     const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
