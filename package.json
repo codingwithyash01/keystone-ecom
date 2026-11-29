@@ -4,6 +4,6 @@
   "description": "Keystone Ecommerce website (static HTML, generated pages)",
   "scripts": {
     "build": "node scripts/build-all.mjs",
-    "serve": "python -m http.server 5500"
+    "serve": "python scripts/dev-server.py"
   }
 }
