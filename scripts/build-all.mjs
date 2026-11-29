@@ -8,6 +8,8 @@ import { SITE } from './urls.mjs';
 await import('./build-marketplaces.mjs');
 await import('./build-services.mjs');
 await import('./build-pages.mjs');
+await import('./build-about.mjs');
+await import('./build-packages.mjs');
 
 // ---- sitemap.xml: every folder with an index.html is a page ----
 const SKIP = new Set(['assets', 'scripts', 'docs', 'node_modules', '.git', '.claude']);

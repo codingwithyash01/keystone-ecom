@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-export const ASSET_V = 7; // bump when CSS/JS change so browsers fetch fresh files
+export const ASSET_V = 10; // bump when CSS/JS change so browsers fetch fresh files
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 

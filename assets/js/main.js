@@ -326,10 +326,23 @@
     if (d.open) accs.forEach((o) => { if (o !== d) o.open = false; });
   }));
 
-  /* ---------- Audit form (front-end only; connect to backend/email later) ---------- */
+  /* ---------- Contact & audit forms: send to /api/contact.php (emails support@) ---------- */
+  const FORM_ENDPOINT = '/api/contact.php';
   $$('.audit-form').forEach((form) => {
     const msg = $('.form-msg', form);
-    form.addEventListener('submit', (e) => {
+    const btn = $('button[type="submit"]', form);
+    const btnHTML = btn ? btn.innerHTML : '';
+
+    // Spam protection: hidden honeypot field + the time the form was shown
+    const hp = document.createElement('div');
+    hp.className = 'hp-field';
+    hp.setAttribute('aria-hidden', 'true');
+    hp.innerHTML = '<label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>';
+    form.prepend(hp);
+    const ts = Object.assign(document.createElement('input'), { type: 'hidden', name: '_ts', value: Math.floor(Date.now() / 1000) });
+    form.append(ts);
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       let ok = true;
       $$('input[required]', form).forEach((i) => {
@@ -344,10 +357,36 @@
         if (first) first.focus();
         return;
       }
-      // TODO: send to backend / Google Sheet / email service
-      msg.className = 'form-msg ok';
-      msg.textContent = form.dataset.success || "Thanks! We'll review your store and reach out within 48 hours.";
-      form.reset();
+
+      const data = new FormData(form);
+      // checkboxes named "mp" are sent as mp[] so PHP receives a list
+      const mps = data.getAll('mp');
+      data.delete('mp');
+      mps.forEach((m) => data.append('mp[]', m));
+      data.append('_form', form.classList.contains('contact-form') ? 'Contact form' : 'Free audit request');
+      data.append('_page', location.pathname);
+
+      btn.disabled = true;
+      btn.innerHTML = 'Sending…';
+      msg.className = 'form-msg';
+      msg.textContent = '';
+      try {
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.error || 'Request failed');
+        msg.className = 'form-msg ok';
+        msg.textContent = form.dataset.success || "Thanks! We'll review your store and reach out within 48 hours.";
+        form.reset();
+        ts.value = Math.floor(Date.now() / 1000);
+      } catch (err) {
+        msg.className = 'form-msg err';
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const reason = err.message && err.message !== 'Request failed' && !/fetch|network|json/i.test(err.message) ? esc(err.message) : 'Sorry, your message could not be sent.';
+        msg.innerHTML = `${reason} You can also <a href="https://wa.me/918267060697" target="_blank" rel="noopener">WhatsApp us</a> or call <a href="tel:+918267060697">+91 82670 60697</a>.`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = btnHTML;
+      }
     });
   });
 
@@ -451,6 +490,28 @@
       card.dataset.featuredCopy = '';
     }
     render();
+  }
+
+  /* ---------- Packages: cost estimator ---------- */
+  const est = $('.est');
+  if (est) {
+    const photoPrice = Number(est.dataset.photo) || 0;
+    const range = $('#est-photos', est);
+    const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    const runEst = () => {
+      const plan = Number($('input[name="plan"]:checked', est).value);
+      const photos = Number(range.value);
+      const photoCost = photos * photoPrice;
+      $('#est-photos-out', est).textContent = photos;
+      $('#est-photos-n', est).textContent = photos;
+      $('#est-plan', est).textContent = inr(plan);
+      $('#est-photo', est).textContent = inr(photoCost);
+      $('#est-total', est).textContent = inr(plan + photoCost);
+      range.style.setProperty('--fill', (photos / Number(range.max)) * 100 + '%');
+    };
+    range.addEventListener('input', runEst);
+    $$('input[name="plan"]', est).forEach((r) => r.addEventListener('change', runEst));
+    runEst();
   }
 
   const yr = $('#year');
