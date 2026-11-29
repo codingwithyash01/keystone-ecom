@@ -10,7 +10,7 @@ await import('./build-services.mjs');
 await import('./build-pages.mjs');
 
 // ---- sitemap.xml: every folder with an index.html is a page ----
-const SKIP = new Set(['assets', 'scripts', 'node_modules', '.git', '.claude']);
+const SKIP = new Set(['assets', 'scripts', 'docs', 'node_modules', '.git', '.claude']);
 const pages = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -43,6 +43,7 @@ if (!existsSync(join(ROOT, 'robots.txt')) || process.argv.includes('--robots')) 
     `User-agent: *
 Allow: /
 Disallow: /scripts/
+Disallow: /docs/
 
 Sitemap: ${SITE}/sitemap.xml
 `

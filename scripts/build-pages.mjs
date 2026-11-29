@@ -11,7 +11,7 @@ const CONTACT = {
   phone: '+91 82670 60697',
   phoneHref: 'tel:+918267060697',
   wa: 'https://wa.me/918267060697?text=' + encodeURIComponent("Hi Keystone, I'd like to talk about growing my store."),
-  email: 'info.keystone.ecom@gmail.com',
+  email: 'support@keystoneecommerce.in',
   address: 'Shop no 2, Shri Radha Rani Garden, NH-2, Bad, Township, Mathura 281006',
   mapsQuery: encodeURIComponent('Shri Radha Rani Garden, NH-2, Bad, Mathura, Uttar Pradesh 281006'),
   // PLACEHOLDER: confirm real business hours
